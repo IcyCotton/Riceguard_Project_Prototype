@@ -32,3 +32,8 @@ data class RouteResult(
     val isFromGallery: Boolean = false,
     val imageUriString: String? = null
 ) : NavKey
+
+@Serializable
+data class RouteHistoryDetail(
+    val id: Int
+) : NavKey

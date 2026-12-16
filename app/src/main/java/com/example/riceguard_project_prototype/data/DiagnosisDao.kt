@@ -15,6 +15,9 @@ interface DiagnosisDao {
     @Query("SELECT * FROM diagnosis_results ORDER BY timestamp DESC")
     fun getAllResults(): Flow<List<DiagnosisResult>>
 
+    @Query("SELECT * FROM diagnosis_results WHERE id = :id LIMIT 1")
+    suspend fun getResultById(id: Int): DiagnosisResult?
+
     @Delete
     suspend fun deleteResult(result: DiagnosisResult): Int
 }

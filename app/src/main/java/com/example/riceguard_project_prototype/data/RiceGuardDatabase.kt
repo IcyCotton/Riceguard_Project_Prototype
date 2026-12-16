@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [DiagnosisResult::class], version = 1, exportSchema = false)
+@Database(entities = [DiagnosisResult::class], version = 2, exportSchema = false)
 abstract class RiceGuardDatabase : RoomDatabase() {
     abstract fun diagnosisDao(): DiagnosisDao
 
@@ -19,7 +19,9 @@ abstract class RiceGuardDatabase : RoomDatabase() {
                     context.applicationContext,
                     RiceGuardDatabase::class.java,
                     "riceguard_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
                 INSTANCE = instance
                 instance
             }

@@ -11,5 +11,6 @@ data class DiagnosisResult(
     val timestamp: Long,
     val latitude: Double?,
     val longitude: Double?,
-    val imageUrl: String?
+    val imageUrl: String?,
+    val reasoningExplanation: String? = null
 )

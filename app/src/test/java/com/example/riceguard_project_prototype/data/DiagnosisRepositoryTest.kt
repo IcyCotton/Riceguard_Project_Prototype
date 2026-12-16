@@ -30,6 +30,10 @@ class DiagnosisRepositoryTest {
             return _resultsFlow
         }
 
+        override suspend fun getResultById(id: Int): DiagnosisResult? {
+            return resultsMap[id]
+        }
+
         override suspend fun deleteResult(result: DiagnosisResult): Int {
             val removed = resultsMap.remove(result.id)
             updateFlow()
@@ -64,6 +68,9 @@ class DiagnosisRepositoryTest {
         assertEquals("Brown Spot", currentList[0].diseaseName)
         assertEquals(0.88f, currentList[0].confidenceScore)
         assertEquals(14.5995, currentList[0].latitude ?: 0.0, 0.001)
+
+        val fetchedResult = repository.getResultById(id.toInt())
+        assertEquals("Brown Spot", fetchedResult?.diseaseName)
 
         // 4. Delete the result
         val deleteCount = repository.deleteResult(currentList[0])

@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -123,29 +122,8 @@ fun CameraScanScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Transparent overlay cutout with dashed framing box
+            // Full-view framing guide overlay
             ScannerOverlay(modifier = Modifier.fillMaxSize())
-            
-            // Scanner Text Guideline inside the frame
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = 40.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Surface(
-                    color = Color.Black.copy(alpha = 0.6f),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "Align Rice Leaf Here",
-                        color = TextLightPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
-                    )
-                }
-            }
 
             // Controls overlay
             Column(
@@ -241,7 +219,7 @@ fun CameraScanScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "Hold steady in good lighting",
+                                    text = "Position leaf in frame & hold steady",
                                     color = TextLightPrimary,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Medium
@@ -350,33 +328,22 @@ fun ScannerOverlay(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
-        
-        val boxWidth = 280.dp.toPx()
-        val boxHeight = 280.dp.toPx()
-        val left = (width - boxWidth) / 2
-        val top = (height - boxHeight) / 2
-        
-        drawRect(
-            color = Color.Black.copy(alpha = 0.4f),
-            size = size
-        )
-        
-        drawRoundRect(
-            color = Color.Transparent,
-            topLeft = Offset(left, top),
-            size = Size(boxWidth, boxHeight),
-            cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
-            blendMode = BlendMode.Clear
-        )
-        
+
+        val paddingHorizontal = 20.dp.toPx()
+        val paddingTop = 80.dp.toPx()
+        val paddingBottom = 160.dp.toPx()
+
+        val frameWidth = width - (paddingHorizontal * 2)
+        val frameHeight = height - paddingTop - paddingBottom
+
         drawRoundRect(
             color = Color(0xFF81C784),
-            topLeft = Offset(left, top),
-            size = Size(boxWidth, boxHeight),
+            topLeft = Offset(paddingHorizontal, paddingTop),
+            size = Size(frameWidth, frameHeight),
             cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
             style = Stroke(
                 width = 3.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(20f, 15f), 0f)
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(24f, 16f), 0f)
             )
         )
     }

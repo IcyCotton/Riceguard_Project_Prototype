@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,11 +27,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.riceguard_project_prototype.data.DiagnosisResult
+import com.example.riceguard_project_prototype.data.DiagnosisRepository
+import com.example.riceguard_project_prototype.data.RiceGuardDatabase
 import com.example.riceguard_project_prototype.ml.CNNInferenceEngine
 import com.example.riceguard_project_prototype.ui.theme.Riceguard_Project_PrototypeTheme
 import com.example.riceguard_project_prototype.ui.theme.TextDarkPrimary
 import com.example.riceguard_project_prototype.ui.theme.TextDarkSecondary
 import com.example.riceguard_project_prototype.ui.theme.TextLightPrimary
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +80,29 @@ fun ClassificationResultScreen(
     }
 
     val topResult = classificationResults.firstOrNull()
+
+    // Automatically record scan diagnosis into Room Database
+    LaunchedEffect(topResult, imageUriString) {
+        if (topResult != null) {
+            try {
+                val db = RiceGuardDatabase.getDatabase(context)
+                val repository = DiagnosisRepository(db.diagnosisDao())
+                val reasoning = getReasoningExplanation(topResult.className, topResult.confidence)
+                val record = DiagnosisResult(
+                    diseaseName = topResult.className,
+                    confidenceScore = topResult.confidence,
+                    timestamp = System.currentTimeMillis(),
+                    latitude = 7.0736,
+                    longitude = 125.6110,
+                    imageUrl = imageUriString,
+                    reasoningExplanation = reasoning
+                )
+                repository.insertResult(record)
+            } catch (e: Exception) {
+                // Ignore DB insertion errors on transient recomposition
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -150,7 +178,7 @@ fun ClassificationResultScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Confidence: ${String.format("%.1f%%", (topResult?.confidence ?: 0f) * 100)}",
+                            text = "Confidence: ${String.format(Locale.US, "%.1f%%", (topResult?.confidence ?: 0f) * 100)}",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = TextDarkPrimary
@@ -194,7 +222,7 @@ fun ClassificationResultScreen(
                                 color = TextDarkPrimary
                             )
                             Text(
-                                text = String.format("%.2f%%", result.confidence * 100),
+                                text = String.format(Locale.US, "%.2f%%", result.confidence * 100),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
                                 color = Color(0xFF1D5C3A)

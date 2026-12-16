@@ -65,7 +65,16 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         entry<RouteHistory> {
-                            HistoryScreen()
+                            HistoryScreen(
+                                onItemClick = { id -> navigator.navigate(RouteHistoryDetail(id)) },
+                                onStartScanClick = { navigator.navigate(RouteScanHome) }
+                            )
+                        }
+                        entry<RouteHistoryDetail> { key ->
+                            HistoryDetailScreen(
+                                recordId = key.id,
+                                onBackClick = { navigator.goBack() }
+                            )
                         }
                         entry<RouteMap> {
                             MapScreen()
